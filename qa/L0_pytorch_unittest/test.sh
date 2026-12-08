@@ -31,6 +31,9 @@ export NVTE_FLASH_ATTN_V4=0
 export NVTE_REPORT_IF_CUTEDSL_BACKEND_NOT_CHOSEN=ERROR
 
 pip3 install pytest==8.4.2 || error_exit "Failed to install pytest"
+# CI branch only: cuDNN frontend from upstream GitHub (override the commit with CUDNN_FE_REF).
+: ${CUDNN_FE_REF:=81f621c65a116fe87050b1c34c2f301ac4184e58}
+pip3 install --no-deps --force-reinstall "git+https://github.com/NVIDIA/cudnn-frontend.git@${CUDNN_FE_REF}" || error_exit "Failed to install cudnn-frontend"
 
 python3 -m pytest --tb=auto --junitxml=$XML_LOG_DIR/pytest_test_te_version.xml $TE_PATH/tests/build_tools/test_te_version.py || test_fail "test_te_version.py"
 python3 -m pytest --tb=auto --junitxml=$XML_LOG_DIR/pytest_test_optional_flash_attn_import.xml $TE_PATH/tests/pytorch/test_optional_flash_attn_import.py || test_fail "test_optional_flash_attn_import.py"

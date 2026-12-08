@@ -23,6 +23,9 @@ export NVTE_FLASH_ATTN_V4=0
 mkdir -p "$XML_LOG_DIR"
 
 pip3 install pytest==8.4.2 || error_exit "Failed to install pytest"
+# CI branch only: cuDNN frontend from upstream GitHub (override the commit with CUDNN_FE_REF).
+: ${CUDNN_FE_REF:=81f621c65a116fe87050b1c34c2f301ac4184e58}
+pip3 install --no-deps --force-reinstall "git+https://github.com/NVIDIA/cudnn-frontend.git@${CUDNN_FE_REF}" || error_exit "Failed to install cudnn-frontend"
 
 # Run CP tests (deterministic + non-deterministic) first so they can be parallelized.
 # Each needs 4 GPUs, so >=8 GPUs allows them to run concurrently on disjoint GPU sets.
@@ -67,7 +70,7 @@ python3 -m pytest -v -s --junitxml=$XML_LOG_DIR/pytest_test_cu_seqlens_cache.xml
 python3 -m pytest -v -s --junitxml=$XML_LOG_DIR/pytest_test_cast_master_weights_to_fp8.xml $TE_PATH/tests/pytorch/distributed/test_cast_master_weights_to_fp8.py || test_fail "test_cast_master_weights_to_fp8.py"
 python3 -m pytest -v -s --junitxml=$XML_LOG_DIR/pytest_test_nvfp4_master_weight_cast.xml $TE_PATH/tests/pytorch/distributed/test_nvfp4_master_weight_cast.py || test_fail "test_nvfp4_master_weight_cast.py"
 python3 -m pytest -v -s --junitxml=$XML_LOG_DIR/pytest_test_newton_schulz.xml $TE_PATH/tests/pytorch/distributed/test_newton_schulz.py || test_fail "test_newton_schulz.py"
-python3 -m pytest -v -s --junitxml=$XML_LOG_DIR/pytest_test_ep.xml $TE_PATH/tests/pytorch/distributed/test_ep.py || test_fail "test_ep.py"
+NVTE_MOE_OVERLAP=1 python3 -m pytest -v -s --junitxml=$XML_LOG_DIR/pytest_test_ep.xml $TE_PATH/tests/pytorch/distributed/test_ep.py || test_fail "test_ep.py"
 
 
 # debug tests
